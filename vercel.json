@@ -1,11 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/drive",
-      "destination": "/index.html"
-    }
+  "builds": [
+    { "src": "*.html", "use": "@vercel/static" },
+    { "src": "assets/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/drive", "dest": "/index.html" },
+    { "src": "/home", "dest": "/home.html" },
+    { "src": "/login", "dest": "/login.html" },
+    { "src": "/setup", "dest": "/setup.html" }
   ]
 }
