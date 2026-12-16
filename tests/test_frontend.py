@@ -36,18 +36,12 @@ class FrontendVerificationTestCase(unittest.TestCase):
         with open(os.path.join(ROOT_DIR, "vercel.json"), "r", encoding="utf-8") as f:
             config = json.load(f)
 
-        self.assertEqual(
-            config.get("builds"),
-            [
-                {"src": "*.html", "use": "@vercel/static"},
-                {"src": "assets/**", "use": "@vercel/static"},
-            ],
-        )
-        routes = config.get("routes", [])
-        self.assertIn({"src": "/drive", "dest": "/index.html"}, routes)
-        self.assertIn({"src": "/login", "dest": "/login.html"}, routes)
-        self.assertIn({"src": "/home", "dest": "/home.html"}, routes)
-        self.assertIn({"src": "/setup", "dest": "/setup.html"}, routes)
+        self.assertIn("framework", config)
+        self.assertIsNone(config.get("framework"))
+        self.assertEqual(config.get("outputDirectory"), "dist")
+        self.assertTrue(config.get("buildCommand"))
+        self.assertTrue(config.get("cleanUrls"))
+        self.assertIn({"source": "/drive", "destination": "/index.html"}, config.get("rewrites", []))
         self.assertFalse(os.path.exists(os.path.join(ROOT_DIR, "pi", "requirements.txt")))
 
         with open(os.path.join(ROOT_DIR, ".vercelignore"), "r", encoding="utf-8") as f:

@@ -1,14 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "builds": [
-    { "src": "*.html", "use": "@vercel/static" },
-    { "src": "assets/**", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "handle": "filesystem" },
-    { "src": "/drive", "dest": "/index.html" },
-    { "src": "/home", "dest": "/home.html" },
-    { "src": "/login", "dest": "/login.html" },
-    { "src": "/setup", "dest": "/setup.html" }
+  "framework": null,
+  "buildCommand": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','home.html','login.html','setup.html'])fs.copyFileSync(f,'dist/'+f);fs.cpSync('assets','dist/assets',{recursive:true});\"",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/drive",
+      "destination": "/index.html"
+    }
   ]
 }

@@ -1,5 +1,6 @@
 pi/
 tests/
+dist/
 __pycache__/
 *.pyc
 .env
