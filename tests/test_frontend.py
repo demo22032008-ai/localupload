@@ -38,9 +38,8 @@ class FrontendVerificationTestCase(unittest.TestCase):
 
         self.assertIn("framework", config)
         self.assertIsNone(config.get("framework"))
-        self.assertEqual(config.get("outputDirectory"), "dist")
-        self.assertTrue(config.get("buildCommand"))
-        self.assertLessEqual(len(config.get("buildCommand", "")), 256)
+        self.assertNotIn("buildCommand", config)
+        self.assertNotIn("outputDirectory", config)
         self.assertTrue(config.get("cleanUrls"))
         self.assertIn({"source": "/drive", "destination": "/index.html"}, config.get("rewrites", []))
         self.assertFalse(os.path.exists(os.path.join(ROOT_DIR, "pi", "requirements.txt")))

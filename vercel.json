@@ -1,6 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "pwd >&2; ls -la >&2; exit 1",
-  "outputDirectory": "dist"
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/drive",
+      "destination": "/index.html"
+    }
+  ]
 }
