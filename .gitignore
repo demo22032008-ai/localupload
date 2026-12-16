@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.vercel/
+.DS_Store
+.env
+.env.*
+pi/.env
+pi/.env.*
+!.env.example
+!pi/.env.example

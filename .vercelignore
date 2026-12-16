@@ -1,0 +1,8 @@
+pi/
+tests/
+__pycache__/
+*.pyc
+.env
+.env.*
+README.md
+.gitignore

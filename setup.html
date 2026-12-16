@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Setup &amp; Diagnostics — Pi Drive</title>
+  <link rel="stylesheet" href="assets/shared.css">
+  <style>
+    .setup-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 32px 18px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .setup-header h1 {
+      margin: 10px 0 6px;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .setup-header p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 64ch;
+    }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .panel-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .snippet-box {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .snippet-pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .copy-float {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    @media (max-width: 800px) {
+      .diag-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand-link" data-page-link="drive" href="./">
+        <span class="brand-mark">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+        </span>
+        <span>Pi Drive</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" data-page-link="drive" href="./">Drive</a>
+        <a class="nav-link" data-page-link="home" href="home.html">Overview</a>
+        <a class="nav-link active" data-page-link="setup" href="setup.html">Setup</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-icon" data-theme-toggle title="Toggle theme"></button>
+        <a class="btn btn-primary btn-sm" data-page-link="login" href="login.html">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="setup-wrap">
+    <div class="setup-header">
+      <span class="pill-badge">Pi + Tailscale Funnel + Vercel</span>
+      <h1>Setup &amp; Live Diagnostics</h1>
+      <p>Generate exact service and config snippets for your domains, and probe your Raspberry Pi API straight from your browser to verify Tailscale Funnel and CORS headers.</p>
+    </div>
+
+    <div class="diag-grid">
+      <!-- Live Connection Tester -->
+      <section class="glass-card panel">
+        <h2>1. Live Browser Probe</h2>
+        <p class="panel-sub">Tests whether your browser can reach the Pi over HTTPS without CORS errors. An HTTP <code>401</code> response confirms Funnel + Flask + CORS are all working.</p>
+
+        <div class="field-stack">
+          <div>
+            <label class="field-label" for="probe-url-input">Tailscale Funnel URL</label>
+            <input id="probe-url-input" class="text-input" type="url" placeholder="https://your-pi.tail1234.ts.net">
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="probe-btn" type="button" class="btn btn-primary">Test Pi Connection</button>
+            <button id="save-probe-btn" type="button" class="btn">Save for This Browser</button>
+          </div>
+
+          <div id="probe-result" class="alert-banner" hidden></div>
+        </div>
+      </section>
+
+      <!-- Domain Inputs -->
+      <section class="glass-card panel">
+        <h2>2. Generate Your Configs</h2>
+        <p class="panel-sub">Enter your Vercel/GitHub origin and Tailscale URL to generate ready-to-paste config blocks. Secrets stay placeholder-safe.</p>
+
+        <div class="field-stack">
+          <div>
+            <label class="field-label" for="gen-origin-input">Site Origin (no trailing slash)</label>
+            <input id="gen-origin-input" class="text-input" type="url">
+          </div>
+          <div>
+            <label class="field-label" for="gen-pi-input">Pi Funnel URL (no trailing slash)</label>
+            <input id="gen-pi-input" class="text-input" type="url" placeholder="https://your-pi.tail1234.ts.net">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="glass-card panel">
+      <h2><code>/etc/systemd/system/webdrive-api.service</code> on Raspberry Pi</h2>
+      <p class="panel-sub">Replace <code>PASTE_YOUR_TOKEN_HERE</code> with your <code>openssl rand -hex 24</code> token on the Pi.</p>
+      <div class="snippet-box">
+        <button type="button" class="btn btn-sm copy-float" data-copy-target="service-snippet">Copy</button>
+        <pre id="service-snippet" class="snippet-pre"></pre>
+      </div>
+    </section>
+
+    <section class="glass-card panel">
+      <h2><code>assets/config.js</code> in Repository Root</h2>
+      <p class="panel-sub">Set this once before pushing to GitHub or running <code>vercel --prod</code> so Drive, Overview, Login, and Setup all target your Pi.</p>
+      <div class="snippet-box">
+        <button type="button" class="btn btn-sm copy-float" data-copy-target="config-snippet">Copy</button>
+        <pre id="config-snippet" class="snippet-pre"></pre>
+      </div>
+    </section>
+
+    <section class="glass-card panel">
+      <h2>Terminal Smoke Check</h2>
+      <p class="panel-sub">Run from any machine to verify your Pi API responds with JSON.</p>
+      <div class="snippet-box">
+        <button type="button" class="btn btn-sm copy-float" data-copy-target="curl-snippet">Copy</button>
+        <pre id="curl-snippet" class="snippet-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Pi Drive — Setup &amp; Diagnostics</span>
+      <div class="footer-links">
+        <a data-page-link="drive" href="./">Drive</a>
+        <a data-page-link="home" href="home.html">Overview</a>
+        <a data-page-link="login" href="login.html">Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (() => {
+      const { initTheme, syncNavLinks, getApiUrl, setCustomApiUrl, isPlaceholderApi, getToken, authHeaders, showToast } = window.PiDrive;
+      initTheme();
+      syncNavLinks();
+
+      const probeUrlInput = document.getElementById("probe-url-input");
+      const genOriginInput = document.getElementById("gen-origin-input");
+      const genPiInput = document.getElementById("gen-pi-input");
+      const probeResult = document.getElementById("probe-result");
+
+      const initialApi = getApiUrl();
+      probeUrlInput.value = isPlaceholderApi(initialApi) ? "" : initialApi;
+      genOriginInput.value = window.location.origin;
+      genPiInput.value = isPlaceholderApi(initialApi) ? "https://YOUR-PI-URL" : initialApi;
+
+      function renderSnippets() {
+        const origin = (genOriginInput.value.trim() || window.location.origin).replace(/\/+$/, "");
+        const piUrl = (genPiInput.value.trim() || "https://YOUR-PI-URL").replace(/\/+$/, "");
+
+        document.getElementById("service-snippet").textContent = [
+          "[Unit]",
+          "Description=Pi web drive API",
+          "After=network-online.target local-fs.target",
+          "Wants=network-online.target",
+          "",
+          "[Service]",
+          "User=prasanth",
+          "WorkingDirectory=/home/prasanth/webdrive",
+          "Environment=API_TOKEN=PASTE_YOUR_TOKEN_HERE",
+          "Environment=ALLOWED_ORIGIN=" + origin,
+          "Environment=UPLOAD_DIR=/mnt/usb/uploads",
+          "ExecStart=/usr/bin/python3 /home/prasanth/webdrive/api.py",
+          "Restart=always",
+          "RestartSec=3",
+          "",
+          "[Install]",
+          "WantedBy=multi-user.target"
+        ].join("\n");
+
+        document.getElementById("config-snippet").textContent = [
+          "window.PI_DRIVE_CONFIG = {",
+          '  DEFAULT_API: "' + piUrl + '"',
+          "};"
+        ].join("\n");
+
+        document.getElementById("curl-snippet").textContent =
+          'curl -H "Authorization: Bearer YOUR_TOKEN" ' + piUrl + "/api/files";
+      }
+
+      renderSnippets();
+      genOriginInput.addEventListener("input", renderSnippets);
+      genPiInput.addEventListener("input", renderSnippets);
+
+      document.getElementById("save-probe-btn").addEventListener("click", () => {
+        const val = probeUrlInput.value.trim().replace(/\/+$/, "");
+        if (val && !/^https?:\/\//i.test(val)) {
+          showToast("Enter a full URL starting with https://", "error");
+          return;
+        }
+        setCustomApiUrl(val);
+        if (val) genPiInput.value = val;
+        renderSnippets();
+        showToast(val ? "Saved custom Pi URL in browser." : "Reset to config.js default.", "success");
+      });
+
+      document.getElementById("probe-btn").addEventListener("click", async () => {
+        const target = probeUrlInput.value.trim().replace(/\/+$/, "");
+        if (!target || isPlaceholderApi(target)) {
+          probeResult.className = "alert-banner warn";
+          probeResult.textContent = "Enter your actual Tailscale Funnel URL first (for example https://prasanth.tail1234.ts.net).";
+          probeResult.hidden = false;
+          return;
+        }
+
+        const btn = document.getElementById("probe-btn");
+        btn.disabled = true;
+        btn.textContent = "Probing...";
+        probeResult.hidden = true;
+
+        try {
+          const token = getToken();
+          const res = await fetch(target + "/api/files", {
+            headers: token ? authHeaders(token) : {}
+          });
+          if (res.status === 200) {
+            probeResult.className = "alert-banner success";
+            probeResult.textContent = "HTTP 200 OK — Pi API is reachable, CORS is valid, and your saved token works.";
+          } else if (res.status === 401) {
+            probeResult.className = "alert-banner success";
+            probeResult.textContent = "HTTP 401 Unauthorized — Great news! Tailscale Funnel, the Pi service, and CORS are all reachable from this browser. Go to Sign In to enter your token.";
+          } else {
+            probeResult.className = "alert-banner warn";
+            probeResult.textContent = "Reached server, received HTTP " + res.status + ".";
+          }
+        } catch (_err) {
+          probeResult.className = "alert-banner error";
+          probeResult.textContent =
+            "Blocked or unreachable from browser. Check that your Pi is powered on, 'tailscale funnel --bg 5001' is running, and ALLOWED_ORIGIN on the Pi equals " +
+            window.location.origin + ".";
+        } finally {
+          probeResult.hidden = false;
+          btn.disabled = false;
+          btn.textContent = "Test Pi Connection";
+        }
+      });
+
+      document.querySelectorAll("[data-copy-target]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const pre = document.getElementById(btn.dataset.copyTarget);
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            showToast("Copied snippet to clipboard.", "success");
+          } catch (_err) {
+            showToast("Clipboard copy blocked — select and copy manually.", "error");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
+
