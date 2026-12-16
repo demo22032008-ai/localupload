@@ -1,13 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p dist && cp *.html dist/ && cp -r assets dist/",
-  "outputDirectory": "dist",
-  "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/drive",
-      "destination": "/index.html"
-    }
-  ]
+  "buildCommand": "pwd >&2; ls -la >&2; exit 1",
+  "outputDirectory": "dist"
 }
