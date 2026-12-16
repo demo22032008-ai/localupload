@@ -10,7 +10,7 @@ Personal file upload and gallery web app hosted on **Vercel** or **GitHub Pages*
 - `setup.html` (`/setup`) — Live browser connection probe (`401` reachability + CORS verification) and interactive config generator.
 - `assets/` — Shared configuration (`config.js`), theme/layout styles (`shared.css`), shared helpers (`shared.js`), and Drive logic (`drive.js`).
 - `vercel.json` & `.vercelignore` — Clean-URL root static configuration (`/`, `/drive`, `/home`, `/login`, `/setup`) while excluding `pi/` and `tests/` from Vercel uploads.
-- `pi/` — Raspberry Pi Flask API (`api.py`), `requirements.txt`, `webdrive-api.service`, `.env.example`, and local `.env` (gitignored).
+- `pi/` — Raspberry Pi Flask API (`api.py`), `webdrive-api.service`, `.env.example`, and local `.env` (gitignored).
 - `tests/` — Automated unit and frontend verification tests.
 
 ## Part 1: Raspberry Pi Setup

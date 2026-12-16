@@ -36,9 +36,13 @@ class FrontendVerificationTestCase(unittest.TestCase):
         with open(os.path.join(ROOT_DIR, "vercel.json"), "r", encoding="utf-8") as f:
             config = json.load(f)
 
-        self.assertIsNone(config.get("outputDirectory"))
+        self.assertIn("framework", config)
+        self.assertIsNone(config.get("framework"))
+        self.assertEqual(config.get("buildCommand"), "")
+        self.assertEqual(config.get("outputDirectory"), ".")
         self.assertTrue(config.get("cleanUrls"))
         self.assertIn({"source": "/drive", "destination": "/index.html"}, config.get("rewrites", []))
+        self.assertFalse(os.path.exists(os.path.join(ROOT_DIR, "pi", "requirements.txt")))
 
         with open(os.path.join(ROOT_DIR, ".vercelignore"), "r", encoding="utf-8") as f:
             ignore_lines = {line.strip() for line in f if line.strip()}
