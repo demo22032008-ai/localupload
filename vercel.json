@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','home.html','login.html','setup.html'])fs.copyFileSync(f,'dist/'+f);fs.cpSync('assets','dist/assets',{recursive:true});\"",
+  "buildCommand": "mkdir -p dist && cp *.html dist/ && cp -r assets dist/",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
